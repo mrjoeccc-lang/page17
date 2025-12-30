@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>남성 심리 정밀 프로파일러 : Jealousy Decode</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --card-bg: #141414;
+            --text-main: #e0e0e0;
+            --text-muted: #888;
+            --accent-color: #ff2a2a; /* Warning Red */
+            --chart-color: #00ff88; /* Data Green */
+            --border-color: #333;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Consolas', 'Monaco', monospace;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            padding-bottom: 20px;
+        }
+        
+        /* 헤더 디자인 */
+        .header {
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        .header h1 {
+            font-size: 1.5rem;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-color);
+        }
+        .header .sub-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* 진행바 */
+        .progress-container {
+            width: 100%;
+            height: 2px;
+            background: #222;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+
+        /* 질문 영역 */
+        .question-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+            margin-bottom: 30px; /* 광고와의 간격 확보 */
+        }
+        .question-section.active {
+            display: block;
+        }
+        .question-title {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            font-weight: bold;
+            border-left: 3px solid var(--text-main);
+            padding-left: 15px;
+        }
+        .btn-option {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-option:hover {
+            border-color: var(--accent-color);
+            background: #1a1a1a;
+        }
+
+        /* 결과 영역 */
+        .result-section {
+            display: none;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+        }
+        .result-section.active {
+            display: block;
+            animation: slideUp 0.6s ease;
+        }
+        .result-code {
+            font-size: 0.9rem;
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            display: inline-block;
+            padding: 4px 8px;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+        .result-type {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        .result-desc {
+            font-size: 0.95rem;
+            color: #ccc;
+            margin-bottom: 30px;
+            text-align: justify;
+        }
+
+        /* 분석 차트 */
+        .chart-box {
+            background: #000;
+            padding: 20px;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            border: 1px dashed #444;
+        }
+        .chart-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .chart-label {
+            width: 80px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .chart-bar-bg {
+            flex-grow: 1;
+            height: 8px;
+            background: #222;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .chart-bar-fill {
+            height: 100%;
+            background: var(--chart-color);
+            width: 0%;
+            transition: width 1s ease 0.5s;
+        }
+
+        /* [핵심 수정] 글로벌 광고 영역 (항상 노출) */
+        .global-ad-area {
+            width: 100%;
+            margin-top: 40px;
+            padding: 15px 0;
+            background: #0f0f0f;
+            border-top: 1px solid #333;
+            border-bottom: 1px solid #333;
+            text-align: center;
+        }
+
+        /* 유틸리티 */
+        .restart-btn {
+            background: var(--accent-color);
+            color: #000;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+            text-transform: uppercase;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="sub-text">SYSTEM V42.0 // SUBJECT: MALE PSYCHOLOGY</div>
+        <h1>질투 유형 정밀 프로파일링</h1>
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div id="startScreen" class="question-section active">
+        <p style="margin-bottom: 30px;">
+            남자의 행동은 무의식의 데이터입니다.<br>
+            단순한 질투인지, 위험한 집착인지,<br>
+            아니면 철저한 계산인지 분석합니다.
+        </p>
+        <div style="font-size: 0.8rem; color: #666; margin-bottom: 20px;">
+            * 분석 항목: 집착도(Obsession), 자존심(Ego), 공격성(Aggression)
+        </div>
+        <button class="restart-btn" onclick="startTest()">데이터 분석 시작</button>
+    </div>
+
+    <div id="quizScreen" class="question-section">
+        <div class="question-title" id="questionText"></div>
+        <div id="optionsArea"></div>
+    </div>
+
+    <div id="loadingScreen" class="question-section" style="text-align: center; padding: 50px 0;">
+        <p style="color: var(--accent-color); font-size: 1.2rem;">ANALYZING PATTERNS...</p>
+        <p style="color: #666; font-size: 0.9rem;">답변 데이터를 3차원 그래프로 변환 중입니다.</p>
+    </div>
+
+    <div id="resultScreen" class="result-section">
+        <div class="result-code" id="resultCode">CODE: #0000</div>
+        <div class="result-type" id="resultType">분석 결과</div>
+        
+        <div class="chart-box">
+            <div style="font-size:0.8rem; color:#666; margin-bottom:10px; border-bottom:1px solid #333; padding-bottom:5px;">PSYCHOLOGICAL METRICS</div>
+            <div class="chart-row">
+                <span class="chart-label">집착(Obs)</span>
+                <div class="chart-bar-bg"><div class="chart-bar-fill" id="barObs" style="background: #ff0055;"></div></div>
+                <span class="chart-label" style="width:30px; text-align:right;" id="valObs">0</span>
+            </div>
+            <div class="chart-row">
+                <span class="chart-label">자존심(Ego)</span>
+                <div class="chart-bar-bg"><div class="chart-bar-fill" id="barEgo" style="background: #00e5ff;"></div></div>
+                <span class="chart-label" style="width:30px; text-align:right;" id="valEgo">0</span>
+            </div>
+            <div class="chart-row">
+                <span class="chart-label">공격성(Agg)</span>
+                <div class="chart-bar-bg"><div class="chart-bar-fill" id="barAgg" style="background: #ffcc00;"></div></div>
+                <span class="chart-label" style="width:30px; text-align:right;" id="valAgg">0</span>
+            </div>
+        </div>
+
+        <div class="result-desc" id="resultDesc"></div>
+        <div style="background: #222; padding: 15px; font-size: 0.9rem; border-left: 2px solid var(--accent-color); margin-bottom: 20px;">
+            <strong>⚠️ 대응 전략 (Action Plan):</strong><br>
+            <span id="resultAdvice"></span>
+        </div>
+
+        <button class="restart-btn" onclick="location.reload()">다시 진단하기</button>
+    </div>
+
+    <div class="global-ad-area">
+        <script src="https://ads-partners.coupang.com/g.js"></script>
+        <script>
+            new PartnersCoupang.G({
+                "id": 934700,
+                "trackingCode": "AF6743075",
+                "subId": null,
+                "template": "carousel",
+                "width": "100%", 
+                "height": "140"
+            });
+        </script>
+        <div style="font-size:10px; color:#555; margin-top:5px;">
+            이 포스팅은 쿠팡 파트너스 활동의 일환으로,<br>이에 따른 일정액의 수수료를 제공받습니다.
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // 질문 데이터 (각 선택지가 obs, ego, agg 점수를 가짐)
+    const questions = [
+        {
+            q: "Q1. 당신이 다른 이성과 즐겁게 대화할 때, 그의 반응은?",
+            a: [
+                { text: "대화에 불쑥 끼어들어 흐름을 끊는다.", scores: { obs: 3, ego: 1, agg: 2 } },
+                { text: "멀리서 지켜보다가 나중에 비꼬듯 말한다.", scores: { obs: 2, ego: 3, agg: 1 } },
+                { text: "아예 관심 없는 척 폰만 본다.", scores: { obs: 0, ego: 4, agg: 0 } },
+                { text: "표정이 굳어지고 자리를 피한다.", scores: { obs: 1, ego: 2, agg: 2 } }
+            ]
+        },
+        {
+            q: "Q2. 연락이 잠시 안 될 때, 카톡이 오는 스타일은?",
+            a: [
+                { text: "'뭐해?' '바빠?' 짧게 여러 번 온다.", scores: { obs: 4, ego: 0, agg: 0 } },
+                { text: "읽을 때까지 아무 말 없이 기다린다.", scores: { obs: 1, ego: 3, agg: 0 } },
+                { text: "전화가 부재중으로 찍혀 있다.", scores: { obs: 5, ego: 0, agg: 1 } },
+                { text: "'왜 안 받아?'라며 화난 말투다.", scores: { obs: 3, ego: 1, agg: 3 } }
+            ]
+        },
+        {
+            q: "Q3. 당신의 옷차림(노출)에 대한 그의 태도는?",
+            a: [
+                { text: "절대 안 돼. 갈아입으라고 강요한다.", scores: { obs: 3, ego: 2, agg: 4 } },
+                { text: "다른 남자들이 쳐다보는 게 싫다고 한다.", scores: { obs: 4, ego: 1, agg: 0 } },
+                { text: "별말 안 하지만 표정은 썩어있다.", scores: { obs: 1, ego: 4, agg: 1 } },
+                { text: "은근히 촌스럽다고 깎아내린다.", scores: { obs: 0, ego: 3, agg: 2 } }
+            ]
+        },
+        {
+            q: "Q4. 당신의 남사친 이야기를 꺼낼 때?",
+            a: [
+                { text: "그 사람의 단점을 찾아내서 비난한다.", scores: { obs: 1, ego: 4, agg: 2 } },
+                { text: "꼬치꼬치 누구냐고 캐묻는다.", scores: { obs: 5, ego: 0, agg: 1 } },
+                { text: "듣기 싫다며 화제를 돌린다.", scores: { obs: 0, ego: 5, agg: 0 } },
+                { text: "나랑 그 사람 중 누가 낫냐고 묻는다.", scores: { obs: 2, ego: 3, agg: 0 } }
+            ]
+        },
+        {
+            q: "Q5. 싸우고 난 뒤, 그의 행동 패턴은?",
+            a: [
+                { text: "자기가 이길 때까지 논리적으로 따진다.", scores: { obs: 1, ego: 3, agg: 3 } },
+                { text: "입을 닫고 '동굴'로 들어가 버린다.", scores: { obs: 0, ego: 5, agg: 0 } },
+                { text: "내 잘못을 인정하라며 압박한다.", scores: { obs: 2, ego: 2, agg: 4 } },
+                { text: "풀릴 때까지 계속 연락하고 찾아온다.", scores: { obs: 5, ego: 0, agg: 1 } }
+            ]
+        },
+        {
+            q: "Q6. 그가 질투를 표현하는 방식은?",
+            a: [
+                { text: "농담인 척 뼈 있는 말을 던진다.", scores: { obs: 1, ego: 4, agg: 2 } },
+                { text: "대놓고 화를 내거나 물건을 거칠게 둔다.", scores: { obs: 2, ego: 1, agg: 5 } },
+                { text: "나를 구속하려 룰을 정한다.", scores: { obs: 5, ego: 2, agg: 1 } },
+                { text: "질투 안 하는 척 쿨한 척 연기한다.", scores: { obs: 1, ego: 5, agg: 0 } }
+            ]
+        },
+        {
+            q: "Q7. 데이트 중 당신이 폰을 자주 보면?",
+            a: [
+                { text: "누구랑 연락하냐며 폰을 보려 한다.", scores: { obs: 5, ego: 0, agg: 2 } },
+                { text: "자기도 폰을 꺼내서 딴짓을 한다.", scores: { obs: 0, ego: 4, agg: 1 } },
+                { text: "집중 좀 하라고 짜증을 낸다.", scores: { obs: 1, ego: 2, agg: 3 } },
+                { text: "궁금하지만 애써 안 궁금한 척한다.", scores: { obs: 2, ego: 3, agg: 0 } }
+            ]
+        },
+        {
+            q: "Q8. '나 오늘 늦게 들어가'라고 했을 때?",
+            a: [
+                { text: "안 돼. 일찍 들어가. (통제)", scores: { obs: 4, ego: 2, agg: 2 } },
+                { text: "인증샷 보내. (감시)", scores: { obs: 5, ego: 0, agg: 1 } },
+                { text: "알았어. (단답 후 연락 두절)", scores: { obs: 1, ego: 5, agg: 1 } },
+                { text: "누구랑? 어디서? (심문)", scores: { obs: 3, ego: 1, agg: 2 } }
+            ]
+        },
+        {
+            q: "Q9. 당신의 SNS 활동에 대한 반응은?",
+            a: [
+                { text: "모든 게시물과 댓글을 실시간 모니터링한다.", scores: { obs: 5, ego: 0, agg: 0 } },
+                { text: "다른 남자가 좋아요 누르면 예민해진다.", scores: { obs: 3, ego: 2, agg: 2 } },
+                { text: "내 사진보다 본인 잘 나온 사진만 신경 쓴다.", scores: { obs: 0, ego: 5, agg: 0 } },
+                { text: "SNS 하는 여자는 별로라며 비난한다.", scores: { obs: 1, ego: 3, agg: 3 } }
+            ]
+        },
+        {
+            q: "Q10. 이 관계에서 그가 가장 중요하게 여기는 건?",
+            a: [
+                { text: "내가 항상 그의 곁에 있는 것 (소유)", scores: { obs: 5, ego: 1, agg: 0 } },
+                { text: "자신이 무시당하지 않는 것 (존중)", scores: { obs: 1, ego: 5, agg: 1 } },
+                { text: "자신의 말이 법이 되는 것 (통제)", scores: { obs: 3, ego: 2, agg: 5 } },
+                { text: "서로 사생활을 터치 안 하는 것 (방관)", scores: { obs: 0, ego: 3, agg: 0 } }
+            ]
+        }
+    ];
+
+    let currentIdx = 0;
+    let totalScores = { obs: 0, ego: 0, agg: 0 };
+
+    function startTest() {
+        document.getElementById('startScreen').classList.remove('active');
+        document.getElementById('quizScreen').classList.add('active');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const qData = questions[currentIdx];
+        document.getElementById('questionText').innerText = qData.q;
+        
+        const optionsArea = document.getElementById('optionsArea');
+        optionsArea.innerHTML = '';
+
+        qData.a.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-option';
+            btn.innerText = opt.text;
+            btn.onclick = () => handleAnswer(opt.scores);
+            optionsArea.appendChild(btn);
+        });
+
+        const progress = ((currentIdx) / questions.length) * 100;
+        document.getElementById('progressBar').style.width = `${progress}%`;
+    }
+
+    function handleAnswer(scores) {
+        totalScores.obs += scores.obs;
+        totalScores.ego += scores.ego;
+        totalScores.agg += scores.agg;
+        
+        currentIdx++;
+
+        if (currentIdx < questions.length) {
+            showQuestion();
+        } else {
+            document.getElementById('progressBar').style.width = '100%';
+            finishTest();
+        }
+    }
+
+    function finishTest() {
+        document.getElementById('quizScreen').classList.remove('active');
+        document.getElementById('loadingScreen').classList.add('active');
+
+        setTimeout(() => {
+            document.getElementById('loadingScreen').classList.remove('active');
+            analyzeResult();
+        }, 1500);
+    }
+
+    function analyzeResult() {
+        const resultScreen = document.getElementById('resultScreen');
+        resultScreen.classList.add('active');
+
+        const maxPossible = 35; 
+        const pObs = Math.min(100, Math.round((totalScores.obs / maxPossible) * 100));
+        const pEgo = Math.min(100, Math.round((totalScores.ego / maxPossible) * 100));
+        const pAgg = Math.min(100, Math.round((totalScores.agg / maxPossible) * 100));
+
+        setTimeout(() => {
+            document.getElementById('barObs').style.width = `${pObs}%`;
+            document.getElementById('barEgo').style.width = `${pEgo}%`;
+            document.getElementById('barAgg').style.width = `${pAgg}%`;
+            
+            document.getElementById('valObs').innerText = pObs;
+            document.getElementById('valEgo').innerText = pEgo;
+            document.getElementById('valAgg').innerText = pAgg;
+        }, 100);
+
+        let type = "";
+        let code = "";
+        let desc = "";
+        let advice = "";
+
+        if (pObs > 70 && pAgg > 60) {
+            code = "CODE: RED-PRISON";
+            type = "Type A. [통제불능 간수] (The Warden)";
+            desc = "위험합니다. 그는 당신을 연인이 아닌 '소유물'로 인식하고 있습니다. 높은 집착도와 공격성이 결합되어, 자신의 뜻대로 되지 않으면 폭력적 성향(언어/정서)을 보일 수 있습니다. 사랑이라는 이름으로 당신의 세계를 좁히고 있습니다.";
+            advice = "그의 통제를 사랑으로 착각하지 마세요. 안전 이별을 준비하거나, 명확한 경계선(Boundary)을 설정하지 않으면 당신의 자존감은 소멸합니다.";
+        } 
+        else if (pEgo > 70 && pObs < 40) {
+            code = "CODE: ICE-WALL";
+            type = "Type B. [나르시시스트 배우] (The Narcissist)";
+            desc = "그에게 가장 중요한 건 '본인의 이미지'와 '자존심'입니다. 질투가 나도 절대 인정하지 않으며, 오히려 당신을 이상한 사람으로 몰아갑니다(가스라이팅). 겉으로는 쿨해 보이지만, 속은 열등감으로 가득 차 있어 당신을 깎아내림으로써 우월감을 느낍니다.";
+            advice = "그의 냉담함에 매달리지 마세요. 그가 원하는 건 당신의 애원이니까요. 똑같이 무관심하게 대할 때 그는 비로소 흔들립니다.";
+        }
+        else if (pObs > 60 && pEgo > 60 && pAgg < 50) {
+            code = "CODE: SHADOW-EYE";
+            type = "Type C. [은밀한 감시자] (Silent Stalker)";
+            desc = "겉으로는 평온해 보이지만, 수면 아래에서는 당신의 모든 것을 데이터화하고 있습니다. 대놓고 화내지 않지만, SNS를 염탐하고 카톡 시간을 체크하며 혼자 점수를 매깁니다. 어느 순간 이유 없이 이별을 통보하거나 차갑게 돌변할 유형입니다.";
+            advice = "투명함을 요구하세요. 그가 혼자 상상하고 오해하지 않도록, 대화의 주도권을 잡고 그의 의심을 팩트로 제압해야 합니다.";
+        }
+        else if (pAgg > 70) {
+            code = "CODE: TNT-BOX";
+            type = "Type D. [감정 폭격기] (The Bomber)";
+            desc = "감정 조절이 미숙합니다. 질투는 핑계일 뿐, 본인의 화를 표출할 대상이 필요한 상태입니다. 작은 일에도 불같이 화를 내고, 금방 사과하는 패턴을 반복합니다. 당신은 연인이 아니라 감정 쓰레기통이 되고 있을 확률이 높습니다.";
+            advice = "그의 감정에 동요하지 말고, 단호하게 '멈춤' 신호를 보내세요. 감정적으로 받아주면 그는 절대 변하지 않습니다.";
+        }
+        else {
+            if (pObs < 30 && pEgo < 30 && pAgg < 30) {
+                code = "CODE: GHOST-MODE";
+                type = "Type E. [방관자] (The Stranger)";
+                desc = "질투가 없는 게 아니라, 당신에게 큰 열정이 없는 상태일 수 있습니다. 혹은 신뢰가 너무 두텁거나요. 하지만 이 결과가 나왔다면 당신은 그의 무관심에 외로움을 느끼고 있을 확률이 큽니다.";
+                advice = "질투 유발 작전은 통하지 않습니다. 차라리 솔직하게 서운함을 토로하고 관계의 온도를 체크해보세요.";
+            } else {
+                code = "CODE: SAFE-ZONE";
+                type = "Type F. [안정적 애착] (The Guardian)";
+                desc = "축하합니다. 그는 적당한 질투심과 건강한 자존감을 가지고 있습니다. 가끔 투정을 부리거나 서운해하지만, 이는 당신을 사랑한다는 귀여운 증거입니다. 선을 넘지 않는 선에서 관계를 잘 유지하고 있습니다.";
+                advice = "지금처럼 그에게 신뢰를 주세요. 그는 당신의 믿음에 보답할 좋은 남자입니다.";
+            }
+        }
+
+        document.getElementById('resultCode').innerText = code;
+        document.getElementById('resultType').innerText = type;
+        document.getElementById('resultDesc').innerText = desc;
+        document.getElementById('resultAdvice').innerText = advice;
+    }
+</script>
+
+</body>
+</html>
